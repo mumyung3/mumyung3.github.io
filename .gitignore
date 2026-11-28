@@ -1,47 +1,13 @@
-# Operating System Files
+# 설치된 패키지 (npm install로 언제든 다시 받을 수 있음)
+node_modules/
+
+# 빌드 결과물 (GitHub Actions가 배포할 때 새로 만듦)
+dist/
+
+# OS / 에디터
 .DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-
-# Windows specific files
-desktop.ini
-*.lnk
-
-# Editor and IDE files
 .vscode/
 .idea/
-*.sublime-project
-*.sublime-workspace
-*~
-*.swp
-*.swo
 
-# Temporary files
-*.tmp
-*.temp
-.cache/
-
-# Local development servers
-.serve/
-
-# Backup files
-*.bak
-*.backup
-*.orig
-
-# Log files
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Environment files (if any are added later)
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+# Claude Code 개인 설정
+.claude/settings.local.json
