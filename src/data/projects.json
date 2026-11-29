@@ -1,0 +1,44 @@
+[
+  {
+    "id": "sample-featured",
+    "title": { "ko": "샘플 대표 프로젝트", "en": "Sample Featured Project" },
+    "summary": {
+      "ko": "featured가 true라서 큰 카드로 보이는 샘플입니다. 실제 프로젝트로 교체하세요.",
+      "en": "A sample shown as a large card because featured is true. Replace with a real project."
+    },
+    "tech": ["C++", "Unreal Engine"],
+    "github": null,
+    "demo": null,
+    "image": null,
+    "date": "2025.08",
+    "featured": true
+  },
+  {
+    "id": "sample-small-1",
+    "title": { "ko": "샘플 작은 프로젝트 1", "en": "Sample Small Project 1" },
+    "summary": {
+      "ko": "한 줄짜리 목록으로 보이는 샘플입니다.",
+      "en": "A sample shown in the one-line list."
+    },
+    "tech": ["C#", "Unity"],
+    "github": null,
+    "demo": null,
+    "image": null,
+    "date": "2025.05",
+    "featured": false
+  },
+  {
+    "id": "sample-small-2",
+    "title": { "ko": "샘플 작은 프로젝트 2", "en": "Sample Small Project 2" },
+    "summary": {
+      "ko": "한 줄짜리 목록으로 보이는 샘플입니다.",
+      "en": "A sample shown in the one-line list."
+    },
+    "tech": ["C++"],
+    "github": null,
+    "demo": null,
+    "image": null,
+    "date": "2024.01",
+    "featured": false
+  }
+]

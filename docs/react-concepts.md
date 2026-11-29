@@ -55,3 +55,106 @@ src/main.jsx  createRoot(...).render(<App />)   ← "이 상자에 App을 그려
 src/App.jsx   function App() { ... }   ← 실제 화면 내용
 ```
 - `StrictMode`: 개발 중에만 실수를 더 잘 잡아 주는 검사 모드. 화면에는 영향 없음.
+
+---
+
+## 2단계: 페이지 이동
+
+### SPA와 라우터
+- **SPA (Single Page Application)**: HTML 파일은 `index.html` 하나뿐이다. 주소가 바뀌어도 서버에서 새 페이지를 받아 오지 않고, React가 화면 내용만 바꿔 끼운다.
+- **라우터 (Router)**: "이 주소면 이 컴포넌트를 보여줘"를 정하는 장치. 서버의 URL 라우팅(`GET /users/:id` → 핸들러)과 같은 개념을 브라우저 안에서 하는 것.
+- 라이브러리: `react-router`
+- 쓰인 곳: `src/App.jsx`
+
+### BrowserRouter / Routes / Route
+```jsx
+<BrowserRouter>                                      // 라우터 켜기 (앱 전체를 감쌈)
+  <Routes>                                           // 아래 규칙 중 맞는 하나만 보여줌
+    <Route path="/" element={<Home />} />            // "/"면 Home
+    <Route path="/projects/:id" element={<ProjectDetail />} />
+    <Route path="*" element={<NotFound />} />        // 나머지 전부
+  </Routes>
+</BrowserRouter>
+```
+- `:id`처럼 앞에 `:`이 붙은 부분은 **변수 자리**다. `/projects/black-gold`면 `id`는 `black-gold`.
+- `*`는 "위에서 안 걸린 모든 주소".
+
+### Layout과 Outlet
+- `<Route element={<Layout />}>` 안에 다른 Route를 넣으면, Layout이 그 페이지들을 **감싼다**.
+- Layout 안의 `<Outlet />` 자리에 현재 주소에 맞는 페이지가 들어온다.
+- 헤더처럼 모든 페이지에 똑같이 나오는 부분을 한 번만 쓰기 위한 구조.
+- 쓰인 곳: `src/components/Layout.jsx`
+
+```
+┌ Layout ──────────────┐
+│ Header (항상 같음)    │
+│ ┌ Outlet ──────────┐ │
+│ │ Home 또는         │ │  ← 주소에 따라 바뀜
+│ │ ProjectDetail ... │ │
+│ └──────────────────┘ │
+└──────────────────────┘
+```
+
+### Link (a 태그 대신)
+- `<Link to="/">`는 화면에서 `<a>` 태그로 보이지만, 누르면 **페이지를 새로 불러오지 않고** React가 화면만 바꾼다. 그래서 빠르다.
+- 사이트 안에서 이동할 때는 `Link`, 외부 사이트(GitHub 등)로 갈 때는 일반 `<a href>`를 쓴다.
+- 쓰인 곳: `src/components/Header.jsx`
+
+### 훅(Hook)과 useParams
+- **훅**: `use`로 시작하는 React 함수. 컴포넌트 안에서 React의 기능(주소 정보, 상태 등)을 꺼내 쓸 때 부른다.
+  - 규칙: 컴포넌트 함수의 맨 위에서만 부른다 (if문이나 반복문 안에서 X).
+- **useParams()**: 주소의 변수 자리(`:id`) 값을 꺼낸다.
+```jsx
+const { id } = useParams()   // /projects/black-gold → id = "black-gold"
+```
+- 쓰인 곳: `src/pages/ProjectDetail.jsx`
+
+### import / export (파일 나누기)
+- 컴포넌트마다 파일을 따로 만들고, `export default`로 내보내고 `import`로 가져온다.
+- 폴더 규칙: 주소 하나에 해당하는 화면은 `pages/`, 여러 곳에서 쓰는 부품은 `components/`.
+
+---
+
+## 3단계: 데이터
+
+### 화면과 데이터 분리
+- 내용(프로젝트, 프로필)은 `src/data/*.json`에, 그리는 방법은 컴포넌트에 둔다.
+- 프로젝트를 추가할 때는 JSON만 고치면 화면이 알아서 늘어난다. 서버로 치면 "설정·데이터 파일"과 "로직"을 나누는 것과 같다.
+
+### JSON 불러오기
+```jsx
+import projects from '../data/projects.json'   // 배열이 그대로 변수에 들어온다
+```
+- Vite가 JSON 파일을 JavaScript 값으로 바꿔 준다. 별도 요청(fetch) 없이 빌드할 때 포함된다.
+- 쓰인 곳: `src/pages/Home.jsx`, `src/pages/ProjectDetail.jsx`
+
+### props (부품에 값 넘기기)
+- 컴포넌트에 HTML 속성처럼 값을 넘기는 것. 함수의 **매개변수**와 같다.
+```jsx
+<ProjectCard project={p} />                // 넘기는 쪽
+function ProjectCard({ project }) { ... }  // 받는 쪽
+```
+- 같은 `ProjectCard`에 다른 `project`를 넘기면 다른 카드가 된다. 그래서 카드를 한 번만 만들어도 여러 번 찍어 낼 수 있다.
+- 쓰인 곳: `src/components/ProjectCard.jsx`, `ProjectListItem.jsx`
+
+### 배열 map으로 반복해서 그리기 + key
+```jsx
+{projects.map((p) => (
+  <ProjectCard key={p.id} project={p} />
+))}
+```
+- 데이터 배열을 컴포넌트 배열로 바꾼다. 항목이 3개면 카드 3개, 10개면 10개.
+- **key**: 반복해서 그릴 때 각 항목에 붙이는 고유 이름. React가 "어떤 항목이 바뀌었는지" 구분하는 데 쓴다. 겹치지 않는 값(`id`)을 쓴다.
+- `filter`(골라내기), `find`(하나 찾기)는 일반 JavaScript 배열 함수다.
+
+### 조건부 렌더링
+- 조건에 따라 보여주거나 숨기는 것.
+```jsx
+{project.github && <a href={project.github}>GitHub ↗</a>}   // 값이 있을 때만 보여줌
+if (!project) { return <p>없음</p> }                         // 아예 다른 화면을 돌려줌
+```
+- 쓰인 곳: `ProjectCard.jsx`, `ProjectDetail.jsx`
+
+### JSX 안의 { } 와 템플릿 문자열
+- `{project.title.ko}`: 값을 화면에 넣는다.
+- `` to={`/projects/${project.id}`} ``: 백틱(`` ` ``) 안에 `${ }`로 값을 끼워 문자열을 만든다.

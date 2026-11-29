@@ -1,0 +1,18 @@
+{
+  "name": { "ko": "권대환", "en": "Kwon Daehwan" },
+  "role": { "ko": "게임 서버 개발자", "en": "Game Server Developer" },
+  "intro": {
+    "ko": "TODO: 어떤 개발자인지 한두 문장으로 소개",
+    "en": "TODO: one or two sentences about who you are as a developer"
+  },
+  "skills": [
+    { "group": "Language", "items": ["C++"] },
+    { "group": "Engine", "items": ["Unreal Engine", "Unity"] },
+    { "group": "Server", "items": ["TODO"] },
+    { "group": "Tools", "items": ["Git", "Claud Code", "Source Tree"] }
+  ],
+  "contact": {
+    "email": "daehwan11114@gmail.com",
+    "github": "https://github.com/mumyung3"
+  }
+}
