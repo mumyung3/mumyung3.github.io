@@ -1,26 +1,27 @@
 // 개념: JSON 불러오기, 배열 map + key → docs/react-concepts.md
 // 메인 페이지 (/). 내용은 전부 src/data/의 JSON에서 읽어 온다.
-// TODO(4단계): 지금은 .ko 고정. 언어 토글에 따라 ko / en을 고르게 바꾼다.
 import profile from '../data/profile.json'
 import projects from '../data/projects.json'
+import { useLanguage } from '../i18n/LanguageContext.jsx'
 import ProjectCard from '../components/ProjectCard.jsx'
 import ProjectListItem from '../components/ProjectListItem.jsx'
 
 function Home() {
+  const { t, pick } = useLanguage()
   const featured = projects.filter((p) => p.featured)
   const others = projects.filter((p) => !p.featured)
 
   return (
     <>
       <section id="about">
-        <p>00. About</p>
-        <h1>{profile.name.ko}</h1>
-        <p>{profile.role.ko}</p>
-        <p>{profile.intro.ko}</p>
+        <p>00. {t('section.about')}</p>
+        <h1>{pick(profile.name)}</h1>
+        <p>{pick(profile.role)}</p>
+        <p>{pick(profile.intro)}</p>
       </section>
 
       <section id="skills">
-        <p>01. Skills</p>
+        <p>01. {t('section.skills')}</p>
         {profile.skills.map((s) => (
           <div key={s.group}>
             <strong>{s.group}</strong> {s.items.join(' · ')}
@@ -29,7 +30,7 @@ function Home() {
       </section>
 
       <section id="projects">
-        <p>02. Projects</p>
+        <p>02. {t('section.projects')}</p>
         {featured.map((p) => (
           <ProjectCard key={p.id} project={p} />
         ))}
@@ -41,7 +42,7 @@ function Home() {
       </section>
 
       <section id="contact">
-        <p>03. Contact</p>
+        <p>03. {t('section.contact')}</p>
         <a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a>{' '}
         <a href={profile.contact.github}>GitHub ↗</a>
         {/* TODO(5단계): 이메일 복사 버튼 */}

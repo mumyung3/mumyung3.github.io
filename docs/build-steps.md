@@ -7,7 +7,7 @@
 | 1. 뼈대 | Vite + React 기본 파일 | ✅ 완료 |
 | 2. 페이지 이동 | React Router, 메인 / 상세 페이지 | ✅ 완료 |
 | 3. 데이터 | JSON 파일로 프로젝트 카드 그리기 | ✅ 완료 |
-| 4. 언어 전환 | 한국어 / 영어 토글 | ⬜ |
+| 4. 언어 전환 | 한국어 / 영어 토글 | ✅ 완료 |
 | 5. 디자인 | 다크 CLI 스타일, 애니메이션 | ⬜ |
 | 6. 배포 | GitHub Actions로 자동 배포 | ⬜ |
 
@@ -97,3 +97,31 @@ src/data/projects.json ──→ Home ─┬ featured: true  → ProjectCard (�
 **프로젝트 추가 방법**: `projects.json`에 항목을 추가하거나, "프로젝트 추가해줘"라고 말하면 `add-project` 스킬이 넣어 준다.
 
 **새 개념**: 화면/데이터 분리, JSON 불러오기, props, map + key, 조건부 렌더링 → `docs/react-concepts.md`
+
+---
+
+## 4단계: 언어 전환
+
+**목표**: 헤더의 `[KO | EN]` 토글로 사이트 전체 언어를 바꾼다. 선택한 언어는 다음 방문 때도 유지한다.
+
+**구조**
+```
+LanguageProvider (현재 언어 state + 브라우저 저장)
+ ├ t('nav.about')       → src/i18n/ko.json / en.json 에서 고정 문구
+ └ pick(project.title)  → 데이터의 {ko, en} 중 현재 언어 쪽
+```
+
+**만들거나 바꾼 파일**
+| 파일 | 역할 |
+|---|---|
+| `src/i18n/ko.json`, `en.json` | 메뉴, 섹션 제목, 버튼 같은 고정 문구 |
+| `src/i18n/LanguageContext.jsx` | 언어 공용 저장소. `useLanguage()` 훅으로 `t`, `pick`, `lang`, `setLang`을 꺼내 씀 |
+| `src/components/LanguageToggle.jsx` | `[KO \| EN]` 버튼 |
+| `src/App.jsx` | 앱 전체를 `LanguageProvider`로 감쌈 |
+| `Header`, `Home`, `ProjectCard`, `ProjectListItem`, `ProjectDetail`, `NotFound` | `.ko` 고정 → `t()` / `pick()`으로 교체 |
+
+**확인**: `npm run build` 성공
+
+**문구 추가 방법**: `ko.json`과 `en.json`에 같은 키로 넣고, 화면에서 `t('키')`로 부른다.
+
+**새 개념**: state / useState, onClick, Context, children, useEffect, localStorage → `docs/react-concepts.md`

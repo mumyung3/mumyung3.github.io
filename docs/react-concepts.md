@@ -158,3 +158,61 @@ if (!project) { return <p>없음</p> }                         // 아예 다른 
 ### JSX 안의 { } 와 템플릿 문자열
 - `{project.title.ko}`: 값을 화면에 넣는다.
 - `` to={`/projects/${project.id}`} ``: 백틱(`` ` ``) 안에 `${ }`로 값을 끼워 문자열을 만든다.
+
+---
+
+## 4단계: 언어 전환
+
+### state (바뀌는 값)와 useState
+- **state**: 컴포넌트가 기억하는 "바뀌는 값". state가 바뀌면 React가 그 값을 쓰는 화면을 **자동으로 다시 그린다**.
+- 일반 변수는 바꿔도 화면이 안 바뀐다. 화면에 반영돼야 하는 값은 state로 둔다.
+```jsx
+const [lang, setLang] = useState('ko')   // [현재 값, 바꾸는 함수] = useState(처음 값)
+setLang('en')                            // 값을 바꾸면 → 화면이 다시 그려짐
+```
+- 쓰인 곳: `src/i18n/LanguageContext.jsx` (현재 언어)
+
+### 이벤트 처리 (onClick)
+```jsx
+<button onClick={() => setLang('en')}>EN</button>   // 누르면 이 함수 실행
+```
+- HTML의 `onclick`과 같지만, 문자열이 아니라 **함수**를 넘긴다.
+- 쓰인 곳: `src/components/LanguageToggle.jsx`
+
+### Context (앱 전체 공용 값)
+- props는 부모에서 자식으로 한 칸씩만 전달된다. 언어처럼 **모든 곳에서 필요한 값**을 props로 넘기면 모든 컴포넌트를 거쳐야 해서 번거롭다.
+- Context는 앱 전체가 함께 쓰는 공용 저장소. 서버로 치면 전역 설정·싱글톤에 가깝다.
+```
+LanguageProvider (언어 값을 가지고 있음, 앱 전체를 감쌈)
+ └ App
+    ├ Header → LanguageToggle   ← useLanguage()로 꺼내서 바꿈
+    └ Home → ProjectCard        ← useLanguage()로 꺼내서 읽음
+```
+- 만들기: `createContext()` → `<Context.Provider value={...}>`로 감싸기 → `useContext()`로 꺼내기
+- 이 프로젝트에서는 `useLanguage()`라는 훅으로 한 번 더 감쌌다. 쓰는 쪽은 `const { t, pick } = useLanguage()`만 알면 된다.
+- 쓰인 곳: `src/i18n/LanguageContext.jsx`, `src/App.jsx`
+
+### children
+- `<LanguageProvider> ... </LanguageProvider>` 처럼 컴포넌트 태그 **사이에 넣은 내용**이 `children` props로 들어온다.
+- 감싸는 역할만 하는 컴포넌트(Provider, Layout 등)에서 쓴다.
+
+### useEffect (그리고 난 뒤 할 일)
+- 화면을 그린 **다음에** 실행할 일을 적는다. 브라우저 저장, 타이머, 외부와의 연결처럼 "화면 그리기 밖의 일"에 쓴다.
+```jsx
+useEffect(() => {
+  localStorage.setItem('lang', lang)   // 할 일
+}, [lang])                             // lang이 바뀔 때마다 다시 실행
+```
+- 두 번째 인자 `[ ]`: "이 값이 바뀌면 다시 실행해라" 목록.
+
+### localStorage
+- 브라우저에 작은 값을 저장하는 공간 (React가 아니라 브라우저 기능). 창을 닫아도 남는다.
+- `localStorage.setItem('lang', 'en')` / `localStorage.getItem('lang')`
+- 여기서는 선택한 언어를 기억해서 다음 방문 때 그대로 보여주는 데 쓴다.
+
+### t()와 pick() (이 프로젝트에서 만든 함수)
+| 함수 | 쓰는 곳 | 예시 |
+|---|---|---|
+| `t('키')` | 고정 문구 (`src/i18n/ko.json`, `en.json`) | `t('nav.about')` → "소개" / "about" |
+| `pick(값)` | 데이터 내용 (`{ko, en}`) | `pick(project.title)` → 현재 언어 쪽 제목 |
+- 문구를 추가하려면 `ko.json`과 `en.json`에 **같은 키**로 둘 다 넣는다. 한쪽에 없으면 키 이름이 그대로 보인다.

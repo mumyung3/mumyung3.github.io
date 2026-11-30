@@ -1,0 +1,23 @@
+{
+  "nav": {
+    "about": "about",
+    "skills": "skills",
+    "projects": "projects",
+    "contact": "contact"
+  },
+  "section": {
+    "about": "About",
+    "skills": "Skills",
+    "projects": "Projects",
+    "contact": "Contact"
+  },
+  "common": {
+    "backHome": "← Back to home"
+  },
+  "project": {
+    "notFound": "Project not found"
+  },
+  "notFound": {
+    "title": "404: Page not found"
+  }
+}
